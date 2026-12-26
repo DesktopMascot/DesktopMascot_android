@@ -39,7 +39,7 @@ class MascotOverlay(private val context: Context) {
     private val random = Random.Default
 
     private val imageView = ImageView(context).apply {
-        scaleType = ImageView.ScaleType.CENTER_INSIDE
+        scaleType = ImageView.ScaleType.FIT_CENTER
         setPadding(4, 4, 4, 4)
         contentDescription = context.getString(R.string.mascot_content_description)
     }
@@ -51,6 +51,11 @@ class MascotOverlay(private val context: Context) {
     private var startX = 0
     private var startY = 0
     private var manualDrag = false
+    // Runtime-only zoom; each new overlay starts at the original 1x size.
+    private var zoomRatio = 1f
+    private var pinchStartDistance = 0f
+    private var pinchStartZoom = 1f
+    private var pinchGestureActive = false
     private var walkDirection = 1 // 1 = right, -1 = left
     private var lastRenderedWalkDirection = 0
     private var breathingPhase = 0f
@@ -88,6 +93,8 @@ class MascotOverlay(private val context: Context) {
             WindowManager.LayoutParams.TYPE_PHONE
         }
 
+        // Reset zoom when the overlay is newly created.
+        zoomRatio = 1f
         val p = WindowManager.LayoutParams(
             MASCOT_SIZE_PX,
             MASCOT_SIZE_PX,
@@ -109,23 +116,49 @@ class MascotOverlay(private val context: Context) {
                     startX = p.x
                     startY = p.y
                     manualDrag = false
+                    pinchGestureActive = false
+                    true
+                }
+                MotionEvent.ACTION_POINTER_DOWN -> {
+                    if (event.pointerCount >= 2) {
+                        pinchGestureActive = true
+                        pinchStartDistance = pointerDistance(event)
+                        pinchStartZoom = zoomRatio
+                        manualDrag = true
+                    }
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    val dx = (event.rawX - downX).toInt()
-                    val dy = (event.rawY - downY).toInt()
-                    if (abs(dx) > DRAG_THRESHOLD || abs(dy) > DRAG_THRESHOLD) {
+                    if (event.pointerCount >= 2 && pinchStartDistance > 0f) {
+                        val distance = pointerDistance(event)
+                        if (distance > 0f) {
+                            val newZoom = (pinchStartZoom * distance / pinchStartDistance)
+                                .coerceIn(MIN_ZOOM, MAX_ZOOM)
+                            if (newZoom != zoomRatio) applyZoom(newZoom, p)
+                        }
                         manualDrag = true
-                    }
-                    p.x = startX + dx
-                    p.y = startY + dy
-                    try {
-                        windowManager.updateViewLayout(imageView, p)
-                    } catch (_: Exception) {
+                    } else if (event.pointerCount == 1 && !pinchGestureActive) {
+                        val dx = (event.rawX - downX).toInt()
+                        val dy = (event.rawY - downY).toInt()
+                        if (abs(dx) > DRAG_THRESHOLD || abs(dy) > DRAG_THRESHOLD) {
+                            manualDrag = true
+                        }
+                        p.x = startX + dx
+                        p.y = startY + dy
+                        try {
+                            windowManager.updateViewLayout(imageView, p)
+                        } catch (_: Exception) {
+                        }
                     }
                     true
                 }
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_POINTER_UP -> {
+                    pinchStartDistance = 0f
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    pinchStartDistance = 0f
+                    pinchGestureActive = false
                     true
                 }
                 else -> true
@@ -425,8 +458,9 @@ class MascotOverlay(private val context: Context) {
     private fun chooseNewTarget() {
         val bounds = screenBounds()
         val margin = max(0, settings.screenMargin)
-        val maxX = max(margin, bounds.first - MASCOT_SIZE_PX - margin)
-        val maxY = max(margin, bounds.second - MASCOT_SIZE_PX - margin)
+        val currentSize = (MASCOT_SIZE_PX * zoomRatio).toInt()
+        val maxX = max(margin, bounds.first - currentSize - margin)
+        val maxY = max(margin, bounds.second - currentSize - margin)
 
         walkTargetX = random.nextInt(margin, maxX + 1).toFloat()
         walkTargetY = random.nextInt(margin, maxY + 1).toFloat()
@@ -438,6 +472,30 @@ class MascotOverlay(private val context: Context) {
                 walkDirection = newDirection
                 frameIndex = 0
             }
+        }
+    }
+
+    private fun pointerDistance(event: MotionEvent): Float {
+        if (event.pointerCount < 2) return 0f
+        val dx = event.getX(0) - event.getX(1)
+        val dy = event.getY(0) - event.getY(1)
+        return hypot(dx.toDouble(), dy.toDouble()).toFloat()
+    }
+
+    private fun applyZoom(newZoom: Float, layoutParams: WindowManager.LayoutParams) {
+        val oldSize = layoutParams.width
+        val newSize = (MASCOT_SIZE_PX * newZoom).toInt().coerceAtLeast(1)
+        if (newSize == oldSize) return
+
+        val sizeDelta = newSize - oldSize
+        layoutParams.width = newSize
+        layoutParams.height = newSize
+        layoutParams.x -= sizeDelta / 2
+        layoutParams.y -= sizeDelta / 2
+        zoomRatio = newZoom
+        try {
+            windowManager.updateViewLayout(imageView, layoutParams)
+        } catch (_: Exception) {
         }
     }
 
@@ -466,6 +524,8 @@ class MascotOverlay(private val context: Context) {
 
     companion object {
         private const val MASCOT_SIZE_PX = 180
+        private const val MIN_ZOOM = 0.5f
+        private const val MAX_ZOOM = 5.0f
         private const val TICK_MS = 50L
         private const val FRAME_TIME_MS = 120L
         private const val WALK_STEP_MULTIPLIER = 2.0f
