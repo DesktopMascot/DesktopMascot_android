@@ -3,13 +3,13 @@
     <string name="app_title">🐕 デスクトップマスコット</string>
     <string name="mascot_content_description">マスコット</string>
 
-    <string name="app_subtitle">Android のホーム画面に住む小さなマスコットです。</string>
+    <string name="app_subtitle">Androidのホーム画面に住む小さなマスコットです。</string>
 
     <string name="notification_channel_name">デスクトップマスコット</string>
     <string name="notification_title">デスクトップマスコットは実行中です</string>
     <string name="notification_text">タップしてマスコットの設定を開きます。</string>
     <string name="accessibility_service_label">デスクトップマスコットのホーム画面表示</string>
-    <string name="accessibility_service_description">Android のホーム画面が前面に表示されているかを検出し、ホーム画面でのみマスコットを表示できるようにします。</string>
+    <string name="accessibility_service_description">Androidのホーム画面が前面に表示されているかを検出し、ホーム画面でのみマスコットを表示できるようにします。</string>
 
     <string name="section_overlay">他のアプリの上に表示</string>
     <string name="overlay_granted">オーバーレイ権限：許可済み</string>
@@ -27,15 +27,15 @@
 
     <string name="section_movement">動き</string>
     <string name="walking_speed">歩く速度</string>
-    <string name="screen_margin">画面端からの余白（px）</string>
+    <string name="screen_margin">画面端からの余白(px)</string>
     <string name="disable_breathing_animation">呼吸アニメーションを無効にする</string>
 
     <string name="section_battery">バッテリー</string>
     <string name="hide_low_battery">バッテリー残量が少ないときにマスコットを隠す</string>
-    <string name="battery_threshold">バッテリー残量のしきい値（%）</string>
+    <string name="battery_threshold">バッテリー残量のしきい値(%)</string>
 
     <string name="section_manage_images">画像を管理</string>
-    <string name="manage_images_description">各マスコット状態で使用するPNGフレームを選択します。各状態には少なくとも1枚の画像が必要です。カスタム画像が不足している場合やファイルが見つからない場合は、デフォルトマスコットを使用します。</string>
+    <string name="manage_images_description">各マスコット状態で使用するPNGフレームを選択します。各状態には少なくとも1枚の画像が必要です。カスタム画像が不足している場合やファイルが見つからない場合は、デフォルトを使用します。</string>
     <string name="load_default_mascot">デフォルトのマスコットを読み込む</string>
     <string name="use_own_mascot">自分のマスコットを使用する</string>
     <string name="default_mascot_active">内蔵のデフォルトマスコットを使用しています。</string>
