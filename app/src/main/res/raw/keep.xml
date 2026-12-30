@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <tools:keep
+        resources="@drawable/sit_*,
+                   @drawable/rest_*,
+                   @drawable/walk_left_*,
+                   @drawable/walk_right_*,
+                   @drawable/mascot_fallback" />
+</resources>

@@ -1,1 +1,0 @@
-Added pinch-to-zoom support, allowing scaling from 0.5 to 5x while preserving zoom
